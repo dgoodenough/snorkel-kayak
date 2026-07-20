@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect } from "react";
 ║  WHERE TO SNORKEL & KAYAK — Deployable Mockup                  ║
 ║                                                                  ║
 ║  WHAT IS REAL:                                                   ║
-║  ✅ All 73 kayak + 49 snorkel locations (hand-researched)       ║
+║  ✅ All 72 kayak + 34 snorkel locations (hand-researched)       ║
 ║  ✅ Scoring algorithm with weighted sliders                     ║
 ║  ✅ Opening day / season info                                   ║
 ║  ✅ Starter guide content (written from experience/research)    ║

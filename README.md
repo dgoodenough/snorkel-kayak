@@ -6,7 +6,7 @@ A scored, ranked guide to flatwater kayaking and freshwater snorkeling in the mi
 
 ## What it does
 
-- 73 kayak spots and 34 snorkel spots, each hand-scored on seven variables: access, water temperature, calmness, species diversity, clarity, difficulty, and distance from you
+- 72 kayak spots and 34 snorkel spots, each hand-scored on seven variables: access, water temperature, calmness, species diversity, clarity, difficulty, and distance from you
 - Distance is computed live with haversine from your zip code or browser location, converted to drive time, and folded into the weighted score
 - Adjustable weight sliders if you care more about clarity than calm water
 - Season and opening info for every spot
