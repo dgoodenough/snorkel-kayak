@@ -1,0 +1,40 @@
+# Where to Snorkel & Kayak
+
+**Live: https://dgoodenough.github.io/snorkel-kayak/**
+
+A scored, ranked guide to flatwater kayaking and freshwater snorkeling in the mid-Atlantic. I got tired of "10 best kayak spots" listicles that never say how far anything is, whether the water is clear, or if a beginner can handle it. So I scored every spot myself.
+
+## What it does
+
+- 73 kayak spots and 34 snorkel spots, each hand-scored on seven variables: access, water temperature, calmness, species diversity, clarity, difficulty, and distance from you
+- Distance is computed live with haversine from your zip code or browser location, converted to drive time, and folded into the weighted score
+- Adjustable weight sliders if you care more about clarity than calm water
+- Season and opening info for every spot
+- Gear recommendations with real products and honest prices, plus starter guides for both activities written for people who have never done either
+
+## What's real and what's mocked
+
+The locations, scores, seasons, guides, and gear picks are real. The plumbing around the edges is not yet:
+
+- Geocoding accepts about 10 demo zip codes (a static Census zip database is the planned fix)
+- Gear links go to Amazon search results, no affiliate tags
+- Park booking links are mostly empty
+
+[production-checklist.md](production-checklist.md) has the full plan.
+
+## Data
+
+The spot arrays in `src/App.jsx` are hand-researched and curated. They are the point of the project. Corrections welcome; regeneration is not.
+
+## Running it
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run build` writes to `docs/`, which GitHub Pages serves. Styling uses [Ledger](https://github.com/dgoodenough/style), my portfolio design system, vendored as `src/tokens.css`.
+
+## License
+
+MIT
