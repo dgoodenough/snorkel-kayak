@@ -1,5 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { lookupZip } from "./geocode.js";
+
+// Leaflet only loads when the map view is opened
+const MapView = lazy(() => import("./MapView.jsx"));
 import { KAYAK_SPOTS, SNORKEL_SPOTS } from "./data/spots.js";
 import { GEAR } from "./data/gear.js";
 import { GUIDES } from "./data/guides.js";
@@ -208,6 +211,7 @@ export default function App() {
   const [weights, setWeights] = useState({ dist: 1.5, access: 1.0, temp: 0.8, calm: 1.2, species: 1.0, clarity: 1.0, difficulty: 1.3 });
   const [maxHours, setMaxHours] = useState(9);
   const [origin, setOrigin] = useState({ lat: 38.9581, lng: -77.3554, label: "Reston, VA (20194)" });
+  const [view, setView] = useState("list");
   const [locInput, setLocInput] = useState("");
   const [locError, setLocError] = useState("");
   const [locLoading, setLocLoading] = useState(false);
@@ -347,12 +351,23 @@ export default function App() {
           )}
 
           {/* Results */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}><span style={{ fontVariantNumeric: "tabular-nums" }}>{scored.length}</span> spots scoring ≥ 5.0</span>
-            <span className="chip">tap to expand</span>
+            <div style={{ display: "flex", gap: 4 }}>
+              {[["list", "☰ List"], ["map", "🗺 Map"]].map(([k, l]) => (
+                <button key={k} className="btn" onClick={() => setView(k)}
+                  style={{ padding: "3px 10px", fontSize: 12, ...(view === k ? { borderColor: "var(--accent)", color: "var(--accent)" } : { color: "var(--ink-3)" }) }}>{l}</button>
+              ))}
+            </div>
           </div>
-          {scored.length === 0 && <div style={{ textAlign: "center", padding: 30, color: "var(--ink-3)", fontSize: 13 }}>No spots match. Adjust weights or increase max drive time.</div>}
-          {scored.map((s, i) => <SpotCard key={s.name} spot={s} rank={i+1} score={s._score} />)}
+          {view === "map" ? (
+            <Suspense fallback={<div style={{ height: 440, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ink-3)", background: "var(--paper)", border: "1px solid var(--grid)", borderRadius: "var(--radius)" }}>Loading map…</div>}>
+              <MapView spots={scored} origin={origin} fitKey={`${tab}|${origin.lat},${origin.lng}`} />
+            </Suspense>
+          ) : (<>
+            {scored.length === 0 && <div style={{ textAlign: "center", padding: 30, color: "var(--ink-3)", fontSize: 13 }}>No spots match. Adjust weights or increase max drive time.</div>}
+            {scored.map((s, i) => <SpotCard key={s.name} spot={s} rank={i+1} score={s._score} />)}
+          </>)}
         </>)}
 
         {/* ═══ GEAR PAGE ═══ */}

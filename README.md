@@ -9,6 +9,7 @@ A scored, ranked guide to flatwater kayaking and freshwater snorkeling in the mi
 - 72 kayak spots and 34 snorkel spots, each hand-scored on seven variables: access, water temperature, calmness, species diversity, clarity, difficulty, and distance from you
 - Distance is computed live with haversine from your zip code or browser location, converted to drive time, and folded into the weighted score
 - Any US ZIP works: a static [GeoNames](https://www.geonames.org/) lookup (CC BY 4.0, ~41k zips sharded into ten small JSON files, fetched on demand) resolves ZIP to coordinates and place name with no geocoding API
+- A map view ([Leaflet](https://leafletjs.com/) + [CARTO](https://carto.com/attributions) dark tiles, no API key, lazy-loaded) plots every matching spot colored by score, with popups for the details
 - Adjustable weight sliders if you care more about clarity than calm water
 - Season and opening info for every spot
 - Gear recommendations with real products and honest prices, plus starter guides for both activities written for people who have never done either

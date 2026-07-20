@@ -81,14 +81,14 @@ Option B — With a backend (for geocoding, user accounts, analytics):
 - [ ] Add ratings/reviews per location
 - [ ] Effort: **15–25 hours**
 
-### 7. Map Integration
-**Current state:** No map. Lat/lng data exists for every location.
-**To add:**
-- [ ] Add Mapbox GL JS or Google Maps with markers for all spots
-- [ ] Color-code markers by score
-- [ ] Click marker → show spot card
-- [ ] Mapbox: 50k free map loads/month. Google: $200 free credit/month
-- [ ] Effort: **6–10 hours**
+### 7. Map Integration — ✅ DONE 2026-07-20
+**Shipped:** `src/MapView.jsx` — Leaflet + CARTO dark tiles (no API key, no
+account), lazy-loaded so Leaflet stays out of the initial bundle. Markers for
+every matching spot colored by the Ledger score ramp, plus a "you" marker;
+click any marker for a popup with score, drive time, and season. List/Map
+toggle sits above the results. Bounds refit on activity/location change only.
+**Original plan (Mapbox/Google) skipped** — CARTO tiles need no key and match
+the dc-bikeshare approach.
 
 ### 8. Analytics
 - [ ] Add Plausible (privacy-friendly, $9/mo) or Google Analytics (free)
