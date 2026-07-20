@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { lookupZip } from "./geocode.js";
 
 /*
 ╔══════════════════════════════════════════════════════════════════╗
@@ -10,6 +11,7 @@ import { useState, useMemo, useEffect } from "react";
 ║  ✅ Opening day / season info                                   ║
 ║  ✅ Starter guide content (written from experience/research)    ║
 ║  ✅ Geolocation input UI (calculates real haversine distances)  ║
+║  ✅ ZIP geocoding — static GeoNames lookup, all US zips         ║
 ║  ✅ Full UI/UX layout and interactions                          ║
 ║                                                                  ║
 ║  WHAT IS MOCKED / PLACEHOLDER:                                  ║
@@ -17,7 +19,6 @@ import { useState, useMemo, useEffect } from "react";
 ║     (need real affiliate program enrollment to monetize)         ║
 ║  🔶 "Book Now" / park links → placeholder hrefs                 ║
 ║  🔶 Gear recommendations → real products, placeholder links     ║
-║  🔶 Geolocation reverse geocoding → uses browser API only       ║
 ║  🔶 No backend / database — all data is client-side JS          ║
 ║  🔶 No user accounts, saved preferences, or analytics           ║
 ║                                                                  ║
@@ -375,6 +376,7 @@ export default function App() {
   const [maxHours, setMaxHours] = useState(9);
   const [origin, setOrigin] = useState({ lat: 38.9581, lng: -77.3554, label: "Reston, VA (20194)" });
   const [locInput, setLocInput] = useState("");
+  const [locError, setLocError] = useState("");
   const [locLoading, setLocLoading] = useState(false);
   const [showWeights, setShowWeights] = useState(false);
 
@@ -392,27 +394,18 @@ export default function App() {
     );
   }
 
-  function handleZipSearch() {
-    // 🔶 MOCKED: In production, this would call a geocoding API (Google, Mapbox, etc.)
-    // For now, we handle a few known zip codes and default to approximate lat/lng
-    const zip = locInput.trim();
-    const known = {
-      "20194": { lat: 38.9581, lng: -77.3554, label: "Reston, VA" },
-      "20001": { lat: 38.9120, lng: -77.0180, label: "Washington, DC" },
-      "22201": { lat: 38.8860, lng: -77.0940, label: "Arlington, VA" },
-      "21201": { lat: 39.2940, lng: -76.6210, label: "Baltimore, MD" },
-      "23451": { lat: 36.8530, lng: -75.9780, label: "Virginia Beach, VA" },
-      "27601": { lat: 35.7800, lng: -78.6390, label: "Raleigh, NC" },
-      "22901": { lat: 38.0550, lng: -78.5050, label: "Charlottesville, VA" },
-      "25301": { lat: 38.3510, lng: -81.6330, label: "Charleston, WV" },
-      "19901": { lat: 39.1580, lng: -75.5240, label: "Dover, DE" },
-      "17101": { lat: 40.2640, lng: -76.8840, label: "Harrisburg, PA" },
-      "19103": { lat: 39.9530, lng: -75.1730, label: "Philadelphia, PA" },
-    };
-    if (known[zip]) {
-      setOrigin({ ...known[zip], label: `${known[zip].label} (${zip})` });
-    } else {
-      alert("🔶 MOCKUP: In production, this would geocode any zip/address via API. Currently only a handful of demo zip codes are hardcoded. Try: 20194, 20001, 22201, 21201, 23451, 27601, 22901, 25301, 19901, 17101, 19103");
+  async function handleZipSearch() {
+    setLocError("");
+    try {
+      const hit = await lookupZip(locInput);
+      if (hit) {
+        setOrigin(hit);
+        setLocInput("");
+      } else {
+        setLocError(`No match for "${locInput.trim()}" — enter a 5-digit US ZIP code.`);
+      }
+    } catch {
+      setLocError("Couldn't load the ZIP database. Check your connection and try again.");
     }
   }
 
@@ -485,10 +478,11 @@ export default function App() {
             <button className="btn" onClick={useMyLocation} disabled={locLoading} style={{ width: "100%" }}>
               {locLoading ? "Locating..." : "📱 Use my current location"}
             </button>
-            {/* 🔶 MOCKED notice */}
-            <div style={{ marginTop: 8, fontSize: 11, color: "var(--pend)", lineHeight: 1.4 }}>
-              🔶 Geocoding is mocked — only ~10 demo zip codes work. Production would use Google/Mapbox API for any address.
-            </div>
+            {locError && (
+              <div style={{ marginTop: 8, fontSize: 12, color: "var(--neg-fill-ink)", background: "var(--neg-fill)", border: "1px solid var(--grid-strong)", borderRadius: "var(--radius)", padding: "6px 9px", lineHeight: 1.4 }}>
+                {locError}
+              </div>
+            )}
           </div>
 
           {/* Activity tabs */}

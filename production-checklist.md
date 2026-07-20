@@ -1,7 +1,7 @@
 # Where to Snorkel & Kayak — Production Checklist
 
 ## What the mockup already does (✅ real, working)
-- 73 kayak + 34 snorkel hand-researched locations with 7 scoring variables each
+- 72 kayak + 34 snorkel hand-researched locations with 7 scoring variables each
 - Weighted scoring algorithm with adjustable sliders
 - Geolocation input with haversine distance calculation (recalculates all distances live)
 - Browser geolocation ("use my location" button) — works in production as-is
@@ -13,9 +13,11 @@
 
 ## What's mocked and what it takes to make it real
 
-### 1. Geocoding (zip code → lat/lng)
-**Current state:** Hardcoded lookup of ~10 demo zip codes.
-**To productionize:**
+### 1. Geocoding (zip code → lat/lng) — ✅ DONE 2026-07-19
+**Shipped:** static GeoNames US postal dataset (CC BY 4.0), ~41k zips sharded into
+ten JSON files in `public/zips/`, fetched on demand and cached. Regenerate with
+`node scripts/build-zips.mjs path/to/US.txt`. No API, no key, works offline.
+**Original plan:**
 - Sign up for Google Maps Geocoding API or Mapbox Geocoding
 - Replace the `handleZipSearch()` function with an API call
 - Cost: Google is $5/1,000 requests. Mapbox has 100k free/month
