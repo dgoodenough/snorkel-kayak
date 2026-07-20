@@ -1,5 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { lookupZip } from "./geocode.js";
+import { KAYAK_SPOTS, SNORKEL_SPOTS } from "./data/spots.js";
+import { GEAR } from "./data/gear.js";
+import { GUIDES } from "./data/guides.js";
 
 /*
 ╔══════════════════════════════════════════════════════════════════╗
@@ -25,176 +28,6 @@ import { lookupZip } from "./geocode.js";
 ║  SEE CHECKLIST (markdown file) FOR FULL PRODUCTION PLAN         ║
 ╚══════════════════════════════════════════════════════════════════╝
 */
-
-// ── DATA ──────────────────────────────────────────────────────────
-
-const KAYAK_SPOTS = [
-  { name: "Lake Anne", region: "Reston, VA", lat: 38.9695, lng: -77.3435, access: 9, temp: 7, calm: 10, species: 4, clarity: 5, difficulty: 10, open: "Memorial Day–Labor Day (rentals); year-round BYO", link: "" },
-  { name: "Lake Accotink", region: "Springfield, VA", lat: 38.7905, lng: -77.2230, access: 9, temp: 7, calm: 10, species: 5, clarity: 5, difficulty: 10, open: "Apr–Sep (rentals); year-round BYO", link: "" },
-  { name: "Burke Lake Park", region: "Fairfax Station, VA", lat: 38.7600, lng: -77.2970, access: 9, temp: 7, calm: 10, species: 7, clarity: 6, difficulty: 10, open: "Apr–early Sep (rentals); year-round BYO", link: "" },
-  { name: "Pohick Bay Regional Park", region: "Lorton, VA", lat: 38.6750, lng: -77.1680, access: 9, temp: 7, calm: 8, species: 8, clarity: 4, difficulty: 9, open: "Fri–Sun, Memorial Day–Labor Day (rentals); park year-round", link: "https://www.novaparks.com/parks/pohick-bay-regional-park" },
-  { name: "Mason Neck State Park", region: "Lorton, VA", lat: 38.6430, lng: -77.1920, access: 8, temp: 7, calm: 7, species: 9, clarity: 4, difficulty: 8, open: "Fri–Sun, Memorial Day–Oct (rentals); park year-round", link: "" },
-  { name: "Occoquan Reservoir / Fountainhead", region: "Fairfax Station, VA", lat: 38.7290, lng: -77.3310, access: 8, temp: 7, calm: 9, species: 6, clarity: 6, difficulty: 9, open: "Mar–mid-Nov (rentals); year-round BYO", link: "" },
-  { name: "Belle Haven Marina / Dyke Marsh", region: "Alexandria, VA", lat: 38.7680, lng: -77.0540, access: 9, temp: 7, calm: 7, species: 7, clarity: 4, difficulty: 8, open: "Apr–Oct (rentals); year-round BYO", link: "" },
-  { name: "Riverbend Park", region: "Great Falls, VA", lat: 39.0210, lng: -77.2480, access: 7, temp: 6, calm: 6, species: 6, clarity: 5, difficulty: 7, open: "Year-round (BYO only)", link: "" },
-  { name: "Ball's Bluff / Potomac", region: "Leesburg, VA", lat: 39.1370, lng: -77.5240, access: 7, temp: 7, calm: 7, species: 6, clarity: 5, difficulty: 7, open: "Year-round (BYO; no rentals)", link: "" },
-  { name: "Algonkian Regional Park", region: "Sterling, VA", lat: 39.0430, lng: -77.3840, access: 8, temp: 7, calm: 7, species: 5, clarity: 5, difficulty: 8, open: "Seasonal rentals; park year-round", link: "" },
-  { name: "Lake Fairfax Park", region: "Reston, VA", lat: 38.9580, lng: -77.3150, access: 9, temp: 7, calm: 10, species: 4, clarity: 5, difficulty: 10, open: "Memorial Day–Labor Day (rentals)", link: "" },
-  { name: "Occoquan Regional Park", region: "Lorton, VA", lat: 38.6830, lng: -77.2600, access: 8, temp: 7, calm: 8, species: 6, clarity: 5, difficulty: 8, open: "Spring–Fall (rentals); year-round BYO", link: "" },
-  { name: "Lake Anna State Park", region: "Spotsylvania, VA", lat: 38.1280, lng: -77.8210, access: 8, temp: 8, calm: 8, species: 7, clarity: 6, difficulty: 9, open: "Memorial Day–Labor Day (rentals); park year-round", link: "" },
-  { name: "Shenandoah River State Park", region: "Bentonville, VA", lat: 38.8960, lng: -78.3130, access: 7, temp: 7, calm: 7, species: 6, clarity: 7, difficulty: 7, open: "May–Oct (rentals); park year-round", link: "" },
-  { name: "York River State Park", region: "Williamsburg, VA", lat: 37.4140, lng: -76.7130, access: 8, temp: 7, calm: 7, species: 8, clarity: 5, difficulty: 8, open: "Apr–Oct; Burning of the Socks early May", link: "" },
-  { name: "Belle Isle State Park", region: "Lancaster, VA", lat: 37.7810, lng: -76.5970, access: 8, temp: 7, calm: 7, species: 8, clarity: 5, difficulty: 8, open: "Memorial Day–Labor Day (rentals); park year-round", link: "" },
-  { name: "Westmoreland State Park", region: "Montross, VA", lat: 38.1580, lng: -76.8710, access: 7, temp: 7, calm: 6, species: 7, clarity: 5, difficulty: 7, open: "Memorial Day–Labor Day (rentals); park year-round", link: "" },
-  { name: "Chincoteague / Assateague", region: "Chincoteague, VA", lat: 37.9330, lng: -75.3790, access: 7, temp: 7, calm: 6, species: 9, clarity: 5, difficulty: 7, open: "Year-round (guided tours seasonal)", link: "" },
-  { name: "Back Bay NWR", region: "Virginia Beach, VA", lat: 36.6650, lng: -75.9620, access: 6, temp: 7, calm: 8, species: 8, clarity: 4, difficulty: 7, open: "Year-round; some areas seasonal", link: "" },
-  { name: "Stumpy Lake Natural Area", region: "Virginia Beach, VA", lat: 36.7990, lng: -76.0680, access: 7, temp: 7, calm: 10, species: 6, clarity: 5, difficulty: 9, open: "Year-round (no motors)", link: "" },
-  { name: "Smith Mountain Lake", region: "Moneta, VA", lat: 37.0550, lng: -79.5420, access: 8, temp: 8, calm: 7, species: 7, clarity: 7, difficulty: 8, open: "Year-round; rentals Memorial Day–Labor Day", link: "" },
-  { name: "Hungry Mother State Park", region: "Marion, VA", lat: 36.8790, lng: -81.5290, access: 8, temp: 7, calm: 9, species: 6, clarity: 7, difficulty: 9, open: "Memorial Day–Labor Day (rentals); park year-round", link: "" },
-  { name: "Claytor Lake State Park", region: "Dublin, VA", lat: 37.0560, lng: -80.6270, access: 8, temp: 8, calm: 7, species: 6, clarity: 7, difficulty: 8, open: "Memorial Day–Labor Day (rentals); park year-round", link: "" },
-  { name: "Lake Moomaw", region: "Covington, VA", lat: 37.9330, lng: -79.9590, access: 7, temp: 6, calm: 9, species: 6, clarity: 8, difficulty: 9, open: "Year-round; campgrounds Apr–Oct", link: "" },
-  { name: "Kerr Reservoir (Buggs Island)", region: "Clarksville, VA", lat: 36.6170, lng: -78.5430, access: 8, temp: 8, calm: 7, species: 7, clarity: 6, difficulty: 8, open: "Year-round; rentals Memorial Day–Labor Day", link: "" },
-  { name: "Kiptopeke State Park", region: "Cape Charles, VA", lat: 37.1660, lng: -75.9840, access: 7, temp: 7, calm: 6, species: 8, clarity: 5, difficulty: 7, open: "Year-round; camping Mar–Dec", link: "" },
-  { name: "Eastern Shore NWR", region: "Cape Charles, VA", lat: 37.1330, lng: -75.9580, access: 6, temp: 7, calm: 6, species: 9, clarity: 5, difficulty: 7, open: "Year-round; guided tours seasonal", link: "" },
-  { name: "Deep Creek Lake", region: "McHenry, MD", lat: 39.5120, lng: -79.3230, access: 8, temp: 6, calm: 8, species: 5, clarity: 7, difficulty: 9, open: "Year-round; rentals Memorial Day–Labor Day", link: "" },
-  { name: "Point Lookout State Park", region: "Scotland, MD", lat: 38.0560, lng: -76.3230, access: 7, temp: 7, calm: 6, species: 7, clarity: 4, difficulty: 7, open: "Year-round; camping Apr–Oct", link: "" },
-  { name: "Calvert Cliffs State Park", region: "Lusby, MD", lat: 38.3920, lng: -76.4350, access: 6, temp: 7, calm: 7, species: 6, clarity: 4, difficulty: 7, open: "Year-round sunrise–sunset", link: "" },
-  { name: "Janes Island State Park", region: "Crisfield, MD", lat: 38.0280, lng: -75.8510, access: 7, temp: 7, calm: 7, species: 8, clarity: 5, difficulty: 7, open: "Year-round; rentals May–Oct", link: "" },
-  { name: "Susquehanna State Park", region: "Havre de Grace, MD", lat: 39.6030, lng: -76.1420, access: 7, temp: 7, calm: 7, species: 6, clarity: 5, difficulty: 7, open: "Year-round", link: "" },
-  { name: "Summersville Lake", region: "Summersville, WV", lat: 38.2270, lng: -80.8570, access: 7, temp: 6, calm: 8, species: 5, clarity: 9, difficulty: 8, open: "Year-round; swimming Memorial Day–Labor Day", link: "" },
-  { name: "Stonewall Jackson Lake", region: "Roanoke, WV", lat: 38.8100, lng: -80.4920, access: 7, temp: 6, calm: 9, species: 5, clarity: 7, difficulty: 9, open: "Year-round; rentals Memorial Day–Labor Day", link: "" },
-  { name: "Greenbrier River Trail", region: "Marlinton, WV", lat: 38.2230, lng: -80.0940, access: 6, temp: 6, calm: 8, species: 5, clarity: 7, difficulty: 8, open: "Year-round", link: "" },
-  { name: "New River (Flat sections)", region: "Hinton, WV", lat: 37.6740, lng: -80.8880, access: 7, temp: 7, calm: 6, species: 6, clarity: 7, difficulty: 6, open: "Year-round; outfitters seasonal May–Oct", link: "" },
-  { name: "Cape Henlopen State Park", region: "Lewes, DE", lat: 38.7930, lng: -75.0940, access: 8, temp: 7, calm: 6, species: 7, clarity: 5, difficulty: 7, open: "Year-round; rentals seasonal", link: "" },
-  { name: "Trap Pond State Park", region: "Laurel, DE", lat: 38.5280, lng: -75.4730, access: 8, temp: 7, calm: 9, species: 6, clarity: 5, difficulty: 9, open: "Year-round; rentals Apr–Oct", link: "" },
-  { name: "Nags Head / Roanoke Sound", region: "Nags Head, NC", lat: 35.9579, lng: -75.6241, access: 7, temp: 8, calm: 7, species: 8, clarity: 5, difficulty: 7, open: "Year-round; outfitters seasonal", link: "" },
-  { name: "Merchants Millpond SP", region: "Gatesville, NC", lat: 36.4370, lng: -76.6970, access: 7, temp: 7, calm: 9, species: 7, clarity: 4, difficulty: 9, open: "Year-round; rentals seasonal", link: "" },
-  { name: "Falls Lake", region: "Wake Forest, NC", lat: 36.0250, lng: -78.7230, access: 8, temp: 8, calm: 8, species: 6, clarity: 6, difficulty: 9, open: "Year-round; rentals seasonal", link: "" },
-  { name: "Jordan Lake", region: "Apex, NC", lat: 35.7090, lng: -79.0750, access: 8, temp: 8, calm: 8, species: 7, clarity: 6, difficulty: 9, open: "Year-round", link: "" },
-  { name: "Lake James State Park", region: "Morganton, NC", lat: 35.7280, lng: -81.8930, access: 7, temp: 7, calm: 8, species: 6, clarity: 8, difficulty: 8, open: "Year-round; rentals seasonal", link: "" },
-  { name: "Sherando Lake", region: "Waynesboro, VA", lat: 37.9250, lng: -79.0780, access: 7, temp: 6, calm: 10, species: 5, clarity: 7, difficulty: 10, open: "Memorial Day–Labor Day (swimming); year-round BYO", link: "" },
-  { name: "Fletcher's Cove Boathouse", region: "Washington, DC", lat: 38.9190, lng: -77.1000, access: 9, temp: 7, calm: 8, species: 6, clarity: 4, difficulty: 9, open: "Mid-Mar–Oct (rentals); C&O Canal + Potomac", link: "" },
-  { name: "Key Bridge Boathouse", region: "Georgetown, DC", lat: 38.9030, lng: -77.0710, access: 9, temp: 7, calm: 7, species: 5, clarity: 4, difficulty: 8, open: "Apr–Oct (rentals); monument views", link: "" },
-  { name: "Thompson Boat Center", region: "Georgetown, DC", lat: 38.9000, lng: -77.0590, access: 9, temp: 7, calm: 7, species: 5, clarity: 4, difficulty: 8, open: "Apr–Oct (rentals); closest to monuments", link: "" },
-  { name: "The Wharf Boathouse", region: "Washington, DC", lat: 38.8780, lng: -77.0250, access: 9, temp: 7, calm: 8, species: 5, clarity: 4, difficulty: 9, open: "Apr–Oct (rentals); protected channel", link: "" },
-  { name: "Anacostia River (Bladensburg)", region: "Bladensburg, MD", lat: 38.9390, lng: -76.9340, access: 8, temp: 7, calm: 8, species: 7, clarity: 3, difficulty: 8, open: "Year-round; 14 water trail access points", link: "" },
-  { name: "Riley's Lock / Seneca Creek", region: "Poolesville, MD", lat: 39.0700, lng: -77.3370, access: 7, temp: 7, calm: 8, species: 6, clarity: 5, difficulty: 8, open: "Year-round BYO; C&O Canal loop", link: "" },
-  { name: "Violette's Lock (GW Canal Loop)", region: "Potomac, MD", lat: 39.0620, lng: -77.3090, access: 7, temp: 7, calm: 7, species: 6, clarity: 5, difficulty: 7, open: "Year-round BYO; Class I–II rapids", link: "" },
-  { name: "Angler's Inn / Mather Gorge", region: "Potomac, MD", lat: 38.9930, lng: -77.2400, access: 7, temp: 6, calm: 5, species: 6, clarity: 6, difficulty: 5, open: "Year-round BYO; arrive early weekends", link: "" },
-  { name: "Mallows Bay Ghost Fleet", region: "Nanjemoy, MD", lat: 38.4700, lng: -77.2640, access: 7, temp: 7, calm: 7, species: 8, clarity: 4, difficulty: 7, open: "Year-round BYO; guided tours Apr–Oct; Nat'l Marine Sanctuary", link: "" },
-  { name: "Piscataway Park", region: "Accokeek, MD", lat: 38.6850, lng: -77.0730, access: 7, temp: 7, calm: 7, species: 7, clarity: 4, difficulty: 7, open: "Year-round; Mt. Vernon views; 3 launch points", link: "" },
-  { name: "Black Hill Regional Park", region: "Boyds, MD", lat: 39.1710, lng: -77.2890, access: 8, temp: 7, calm: 9, species: 5, clarity: 5, difficulty: 9, open: "Year-round; Little Seneca Lake; rentals seasonal", link: "" },
-  { name: "Harpers Ferry", region: "Harpers Ferry, WV", lat: 39.3250, lng: -77.7290, access: 8, temp: 7, calm: 6, species: 7, clarity: 6, difficulty: 6, open: "Year-round; outfitters; brewery floats available", link: "" },
-  { name: "Paw Paw Bends (Upper Potomac)", region: "Paw Paw, WV", lat: 39.5507, lng: -78.4630, access: 6, temp: 7, calm: 7, species: 7, clarity: 7, difficulty: 7, open: "Year-round; C&O Canal camping; gorge scenery", link: "" },
-  { name: "Monocacy River", region: "Frederick, MD", lat: 39.3430, lng: -77.3980, access: 6, temp: 7, calm: 8, species: 6, clarity: 5, difficulty: 8, open: "Year-round BYO; gentle current", link: "" },
-  { name: "Patuxent River / Jug Bay", region: "Upper Marlboro, MD", lat: 38.7730, lng: -76.7100, access: 7, temp: 7, calm: 7, species: 7, clarity: 4, difficulty: 7, open: "Year-round; excellent birding", link: "" },
-  { name: "Rappahannock River", region: "Fredericksburg, VA", lat: 38.3020, lng: -77.4610, access: 7, temp: 7, calm: 6, species: 7, clarity: 5, difficulty: 6, open: "Year-round; Class I–II through city", link: "" },
-  { name: "James River (Richmond)", region: "Richmond, VA", lat: 37.5283, lng: -77.4527, access: 8, temp: 7, calm: 5, species: 8, clarity: 6, difficulty: 5, open: "Year-round; urban river park; Class I–III", link: "" },
-  { name: "New River Trail State Park", region: "Galax, VA", lat: 36.7290, lng: -80.9780, access: 7, temp: 7, calm: 7, species: 7, clarity: 7, difficulty: 7, open: "Year-round; 57 miles; outfitters at Fries", link: "" },
-  { name: "Seneca Creek / Clopper Lake", region: "Gaithersburg, MD", lat: 39.1410, lng: -77.2350, access: 8, temp: 7, calm: 9, species: 5, clarity: 5, difficulty: 9, open: "Year-round; rentals seasonal", link: "" },
-  { name: "Centennial Lake", region: "Ellicott City, MD", lat: 39.2380, lng: -76.8530, access: 8, temp: 7, calm: 10, species: 5, clarity: 5, difficulty: 10, open: "Year-round BYO; no gas motors", link: "" },
-  { name: "Loch Raven Reservoir", region: "Towson, MD", lat: 39.4440, lng: -76.5990, access: 7, temp: 7, calm: 9, species: 6, clarity: 6, difficulty: 9, open: "Year-round BYO; no motors", link: "" },
-  { name: "Goshen Pass (Maury River)", region: "Goshen, VA", lat: 37.9480, lng: -79.4860, access: 6, temp: 6, calm: 6, species: 6, clarity: 8, difficulty: 6, open: "Year-round; clear mountain river", link: "" },
-  { name: "C&O Canal (Georgetown–Great Falls)", region: "Potomac, MD", lat: 38.9680, lng: -77.1540, access: 8, temp: 7, calm: 9, species: 5, clarity: 5, difficulty: 9, open: "Year-round; flat canal; historic locks", link: "" },
-  { name: "Mattawoman Creek", region: "Smallwood SP, MD", lat: 38.5530, lng: -77.0670, access: 7, temp: 7, calm: 8, species: 7, clarity: 4, difficulty: 8, open: "Year-round; bass fishing; bald eagles", link: "" },
-  { name: "Lake Needwood", region: "Rockville, MD", lat: 39.1180, lng: -77.1240, access: 9, temp: 7, calm: 10, species: 4, clarity: 5, difficulty: 10, open: "Seasonal rentals; small, calm, family-friendly", link: "" },
-  { name: "Catoctin Creek", region: "Lucketts, VA", lat: 39.2530, lng: -77.5820, access: 5, temp: 7, calm: 7, species: 5, clarity: 5, difficulty: 7, open: "Year-round BYO; watch for fallen trees", link: "" },
-  { name: "Kenilworth Aquatic Gardens", region: "Washington, DC", lat: 38.9130, lng: -76.9430, access: 7, temp: 7, calm: 8, species: 7, clarity: 3, difficulty: 8, open: "Year-round; lotuses in summer", link: "" },
-  { name: "Lake Roland", region: "Baltimore, MD", lat: 39.3830, lng: -76.6490, access: 7, temp: 7, calm: 9, species: 5, clarity: 5, difficulty: 9, open: "Year-round BYO; urban nature park", link: "" },
-];
-
-const SNORKEL_SPOTS = [
-  { name: "Lake Phoenix (Rawlings)", region: "Rawlings, VA", lat: 36.9730, lng: -77.7850, access: 8, temp: 7, calm: 9, species: 5, clarity: 9, difficulty: 6, open: "Seasonal weekends; primarily scuba-focused", link: "" },
-  { name: "Summersville Lake", region: "Summersville, WV", lat: 38.2270, lng: -80.8570, access: 7, temp: 5, calm: 8, species: 4, clarity: 10, difficulty: 8, open: "Memorial Day–Labor Day swimming; year-round BYO", link: "" },
-  { name: "Kiptopeke State Park", region: "Cape Charles, VA", lat: 37.1660, lng: -75.9840, access: 7, temp: 7, calm: 7, species: 7, clarity: 5, difficulty: 8, open: "Year-round; concrete ships visible", link: "" },
-  { name: "Sandbridge Beach", region: "Virginia Beach, VA", lat: 36.7190, lng: -75.9330, access: 7, temp: 7, calm: 6, species: 6, clarity: 4, difficulty: 8, open: "Year-round; best Jul–Sep", link: "" },
-  { name: "Sunset Beach", region: "Cape Charles, VA", lat: 37.2020, lng: -76.0010, access: 7, temp: 7, calm: 8, species: 6, clarity: 5, difficulty: 9, open: "Year-round; calm, shallow", link: "" },
-  { name: "Cape Hatteras (shipwrecks)", region: "Outer Banks, NC", lat: 35.2270, lng: -75.5380, access: 6, temp: 7, calm: 5, species: 8, clarity: 6, difficulty: 5, open: "Year-round; guided tours recommended", link: "" },
-  { name: "Fort Macon State Park", region: "Atlantic Beach, NC", lat: 34.6980, lng: -76.6790, access: 7, temp: 8, calm: 6, species: 7, clarity: 6, difficulty: 7, open: "Year-round", link: "" },
-  { name: "Chesapeake Light Tower", region: "VA Beach (offshore)", lat: 36.9050, lng: -75.7130, access: 4, temp: 7, calm: 5, species: 9, clarity: 6, difficulty: 3, open: "Seasonal; charter required", link: "" },
-  { name: "Lake Anna (cold side)", region: "Spotsylvania, VA", lat: 38.1280, lng: -77.8210, access: 7, temp: 7, calm: 8, species: 5, clarity: 5, difficulty: 9, open: "Year-round; state park beach seasonal", link: "" },
-  { name: "Calvert Cliffs Beach", region: "Lusby, MD", lat: 38.3920, lng: -76.4350, access: 6, temp: 7, calm: 7, species: 5, clarity: 4, difficulty: 8, open: "Year-round; fossil hunting popular", link: "" },
-  { name: "Chincoteague (Tom's Cove)", region: "Chincoteague, VA", lat: 37.8970, lng: -75.3540, access: 7, temp: 7, calm: 7, species: 7, clarity: 5, difficulty: 8, open: "Year-round; visitor center seasonal", link: "" },
-  { name: "Block Island", region: "Block Island, RI", lat: 41.1780, lng: -71.5770, access: 5, temp: 5, calm: 6, species: 7, clarity: 8, difficulty: 7, open: "Ferry May–Oct; best Jul–Sep", link: "" },
-  { name: "Cape Lookout Nat'l Seashore", region: "Harkers Island, NC", lat: 34.6220, lng: -76.5360, access: 5, temp: 8, calm: 5, species: 8, clarity: 7, difficulty: 6, open: "Year-round; ferry Apr–Nov", link: "" },
-  { name: "Lake Moomaw", region: "Covington, VA", lat: 37.9330, lng: -79.9590, access: 6, temp: 5, calm: 9, species: 4, clarity: 8, difficulty: 9, open: "Year-round; campgrounds Apr–Oct", link: "" },
-  { name: "Riverbend Park (Potomac pools)", region: "Great Falls, VA", lat: 39.0210, lng: -77.2480, access: 7, temp: 6, calm: 5, species: 6, clarity: 5, difficulty: 6, open: "Year-round; best Jul–Sep low water", link: "" },
-  { name: "Pohick Bay (tidal shallows)", region: "Lorton, VA", lat: 38.6750, lng: -77.1680, access: 7, temp: 7, calm: 6, species: 7, clarity: 3, difficulty: 7, open: "Year-round; sunrise–sunset", link: "" },
-  { name: "Burke Lake (wade-in)", region: "Fairfax Station, VA", lat: 38.7600, lng: -77.2970, access: 8, temp: 7, calm: 9, species: 6, clarity: 5, difficulty: 9, open: "Year-round; wade snorkeling at edges", link: "" },
-  { name: "Lake Anna (warm side)", region: "Spotsylvania, VA", lat: 38.1100, lng: -77.7900, access: 7, temp: 9, calm: 8, species: 6, clarity: 5, difficulty: 9, open: "Year-round; warm discharge extends season", link: "" },
-  { name: "Shenandoah River (calm pools)", region: "Bentonville, VA", lat: 38.8960, lng: -78.3130, access: 6, temp: 6, calm: 6, species: 6, clarity: 7, difficulty: 6, open: "Year-round; clearest in summer", link: "" },
-  { name: "Sherando Lake", region: "Waynesboro, VA", lat: 37.9250, lng: -79.0780, access: 7, temp: 6, calm: 9, species: 4, clarity: 7, difficulty: 9, open: "Memorial Day–Labor Day swim beach", link: "" },
-  { name: "James River Park (Richmond)", region: "Richmond, VA", lat: 37.5283, lng: -77.4527, access: 8, temp: 7, calm: 5, species: 7, clarity: 6, difficulty: 6, open: "Year-round; pools among rapids", link: "" },
-  { name: "Goshen Pass (Maury River)", region: "Goshen, VA", lat: 37.9480, lng: -79.4860, access: 6, temp: 6, calm: 6, species: 7, clarity: 8, difficulty: 6, open: "Year-round; exemplary clear headwaters", link: "" },
-  { name: "Sugar Hollow (Moormans River)", region: "Charlottesville, VA", lat: 38.1160, lng: -78.8250, access: 5, temp: 5, calm: 6, species: 6, clarity: 8, difficulty: 6, open: "Year-round; North Fork only", link: "" },
-  { name: "New River (VA State Parks)", region: "Radford, VA", lat: 37.0560, lng: -80.6270, access: 7, temp: 7, calm: 6, species: 8, clarity: 7, difficulty: 6, open: "Guided snorkel events in summer", link: "" },
-  { name: "Clinch River", region: "St. Paul, VA", lat: 36.9200, lng: -82.3140, access: 5, temp: 6, calm: 6, species: 9, clarity: 7, difficulty: 5, open: "Year-round; most biodiverse river in region", link: "" },
-  { name: "Damascus (Laurel Creek)", region: "Damascus, VA", lat: 36.6351, lng: -81.7920, access: 7, temp: 5, calm: 7, species: 7, clarity: 8, difficulty: 7, open: "🏷️ Blue Ridge Snorkel Trail; Jun–Sep; free", link: "" },
-  { name: "Tuckasegee River", region: "Cullowhee, NC", lat: 35.2981, lng: -83.1468, access: 7, temp: 6, calm: 6, species: 8, clarity: 7, difficulty: 6, open: "🏷️ Blue Ridge Snorkel Trail; free", link: "" },
-  { name: "Little Tennessee River", region: "Macon County, NC", lat: 35.2230, lng: -83.3960, access: 7, temp: 6, calm: 6, species: 9, clarity: 7, difficulty: 6, open: "🏷️ Blue Ridge Snorkel Trail; free gear available", link: "" },
-  { name: "Mills River", region: "Mills River, NC", lat: 35.3873, lng: -82.5467, access: 7, temp: 6, calm: 7, species: 7, clarity: 7, difficulty: 7, open: "🏷️ Blue Ridge Snorkel Trail; free", link: "" },
-  { name: "Oconaluftee River", region: "Bryson City, NC", lat: 35.4310, lng: -83.4490, access: 7, temp: 5, calm: 7, species: 7, clarity: 7, difficulty: 7, open: "🏷️ Blue Ridge Snorkel Trail; free", link: "" },
-  { name: "Fantasy Lake Scuba Park", region: "Rolesville, NC", lat: 35.9290, lng: -78.4830, access: 7, temp: 7, calm: 9, species: 4, clarity: 6, difficulty: 7, open: "Seasonal; $15/day; sunken attractions", link: "" },
-  { name: "Deep Creek Lake", region: "McHenry, MD", lat: 39.5120, lng: -79.3230, access: 7, temp: 5, calm: 7, species: 5, clarity: 7, difficulty: 8, open: "Year-round; warmest Jul–Aug", link: "" },
-  { name: "Emerald Isle", region: "Emerald Isle, NC", lat: 34.6700, lng: -76.9510, access: 7, temp: 8, calm: 6, species: 7, clarity: 6, difficulty: 7, open: "Year-round; best Jun–Sep", link: "" },
-  { name: "Nags Head (sound side)", region: "Outer Banks, NC", lat: 35.9579, lng: -75.6241, access: 7, temp: 8, calm: 7, species: 6, clarity: 5, difficulty: 8, open: "Year-round; outfitters seasonal", link: "" },
-];
-
-// ── GEAR DATA (🔶 MOCKED: These are real products but links are placeholder Amazon search URLs) ──
-
-const GEAR = {
-  snorkel: [
-    { name: "Cressi Palau SAF Snorkel Set", price: "$45–65", note: "Best beginner mask+snorkel+fins combo. Dry-top snorkel.", affiliate: "https://www.amazon.com/s?k=Cressi+Palau+snorkel+set", cat: "Essential" },
-    { name: "TUSA Freedom HD Mask", price: "$55–75", note: "Premium fit, wide field of view. Worth the upgrade.", affiliate: "https://www.amazon.com/s?k=TUSA+Freedom+HD+mask", cat: "Essential" },
-    { name: "Seavenger 3mm Wetsuit", price: "$40–60", note: "You WILL want this for mid-Atlantic water. Even in summer.", affiliate: "https://www.amazon.com/s?k=Seavenger+3mm+wetsuit", cat: "Essential" },
-    { name: "Aqua Lung Sport Zinger Fins", price: "$25–35", note: "Short fins, easy to walk in. Good for river snorkeling.", affiliate: "https://www.amazon.com/s?k=Aqua+Lung+Zinger+fins", cat: "Essential" },
-    { name: "Stream2Sea Reef-Safe Sunscreen", price: "$15–20", note: "Biodegradable. Important for freshwater ecosystems too.", affiliate: "https://www.amazon.com/s?k=Stream2Sea+reef+safe+sunscreen", cat: "Accessory" },
-    { name: "Mesh Gear Bag", price: "$10–15", note: "Lets gear dry. Saves your car from wet snorkel smell.", affiliate: "https://www.amazon.com/s?k=snorkel+mesh+gear+bag", cat: "Accessory" },
-    { name: "Underwater Camera (Akaso Brave 7)", price: "$80–100", note: "Affordable waterproof action cam. Record your finds.", affiliate: "https://www.amazon.com/s?k=Akaso+Brave+7+waterproof+camera", cat: "Nice-to-have" },
-    { name: "Anti-Fog Spray", price: "$8–12", note: "Baby shampoo works too, but this is more reliable.", affiliate: "https://www.amazon.com/s?k=snorkel+mask+anti+fog+spray", cat: "Accessory" },
-  ],
-  kayak: [
-    { name: "Intex Explorer K2 Inflatable Kayak", price: "$90–130", note: "Best budget entry. Fits in a backpack. Good for calm lakes.", affiliate: "https://www.amazon.com/s?k=Intex+Explorer+K2+kayak", cat: "Boat" },
-    { name: "Lifetime Tamarack Angler 100", price: "$250–350", note: "Hard-shell sit-on-top. Stable, fishing-ready. Needs roof rack.", affiliate: "https://www.amazon.com/s?k=Lifetime+Tamarack+Angler+100+kayak", cat: "Boat" },
-    { name: "Onyx MoveVent PFD", price: "$35–50", note: "Coast Guard approved. Mesh back stays cool. Non-negotiable safety gear.", affiliate: "https://www.amazon.com/s?k=Onyx+MoveVent+life+jacket+PFD", cat: "Essential" },
-    { name: "Bending Branches Whisper Paddle", price: "$45–65", note: "Lightweight fiberglass. Big upgrade from rental paddles.", affiliate: "https://www.amazon.com/s?k=Bending+Branches+Whisper+paddle", cat: "Essential" },
-    { name: "NRS Hydroskin 0.5 Shorts", price: "$40–55", note: "Neoprene shorts. Prevents chafing, adds warmth.", affiliate: "https://www.amazon.com/s?k=NRS+Hydroskin+shorts", cat: "Accessory" },
-    { name: "Sea to Summit Dry Bag (20L)", price: "$20–30", note: "Keeps phone, keys, snacks dry. Get bright color for visibility.", affiliate: "https://www.amazon.com/s?k=Sea+to+Summit+dry+bag+20L", cat: "Essential" },
-    { name: "Yakima JayLow Roof Rack", price: "$160–200", note: "J-cradle carrier. Fits most cars. Frees up roof space.", affiliate: "https://www.amazon.com/s?k=Yakima+JayLow+kayak+rack", cat: "Nice-to-have" },
-    { name: "NRS Watersport Helmet", price: "$45–60", note: "For river kayaking with rapids. Not needed for flat lakes.", affiliate: "https://www.amazon.com/s?k=NRS+watersport+helmet+kayak", cat: "Nice-to-have" },
-  ]
-};
-
-// ── STARTER GUIDES ──
-
-const GUIDES = {
-  snorkel: {
-    title: "Surface Snorkeling Starter Guide",
-    subtitle: "You don't need to dive. You don't need to be a strong swimmer. Here's how to get started.",
-    steps: [
-      { title: "Get a properly fitting mask", body: "This is the single most important piece of gear. Visit a dive shop if possible — they'll help you find a mask that seals without pressing hard. Put it on your face without the strap and inhale through your nose. If it stays on, it fits. A leaky mask will ruin your entire outing. Budget $40–75 for something from Cressi or TUSA." },
-      { title: "Practice in a pool first", body: "Before any open water, spend 30 minutes in a pool. Practice breathing through the snorkel (slow, deep breaths — not panicky gulps), clearing water from the tube (sharp exhale), and floating face-down while staying relaxed. Most discomfort comes from trying to breathe too fast." },
-      { title: "Start at a calm, shallow spot", body: "For your first outing, pick a lake or calm bay — not the ocean. Burke Lake, Lake Anna's warm side, or Sherando Lake are good local options. Wade in waist-deep, put your face in, and just float. You'll be surprised how much you can see in 2–3 feet of water." },
-      { title: "Wear a wetsuit (yes, even in summer)", body: "Mid-Atlantic water is not the Caribbean. A 3mm wetsuit costs $40–60 and transforms a cold, miserable experience into a comfortable one. It also adds buoyancy, which helps you float effortlessly on the surface. You can snorkel for hours instead of 20 minutes." },
-      { title: "Learn to read conditions", body: "Go 2–3 days after rain (not during or right after — runoff kills visibility). Check water levels if it's a river. Morning is usually calmer and clearer. In tidal areas, plan around high tide for depth. Wind makes everything harder." },
-      { title: "Don't touch anything", body: "For freshwater: many species (hellbenders, mussels, crayfish) are sensitive or endangered. Turn rocks with your eyes, not your hands. For saltwater: some things sting. In both cases, you'll see more wildlife if you move slowly and quietly." },
-      { title: "Level up to river snorkeling", body: "Once you're comfortable in still water, try a gentle river. Point yourself upstream and let the current hold you in place while you observe. The Shenandoah, Goshen Pass, and the Blue Ridge Snorkel Trail in NC are purpose-built for this. Wear water shoes with good grip." },
-    ]
-  },
-  kayak: {
-    title: "Calm-Water Kayaking Starter Guide",
-    subtitle: "Lakes and flat rivers. No whitewater experience needed.",
-    steps: [
-      { title: "Rent before you buy", body: "Almost every park on our list rents kayaks for $15–25/hour. Do 3–4 rental outings before you consider buying. You'll learn what size and style (sit-in vs. sit-on-top) you actually prefer. Sit-on-tops are more stable and easier to get back on if you flip; sit-ins are drier and faster." },
-      { title: "Always wear a PFD", body: "A life jacket is non-negotiable, even on calm water. Modern PFDs are comfortable and barely noticeable. The Onyx MoveVent is a good option — mesh back keeps you cool. Virginia and most states require one per person in the boat at minimum; many require them to be worn." },
-      { title: "Learn the three basic strokes", body: "Forward stroke: reach forward, plant blade, pull past your hip. Don't muscle it — rotate your torso. Sweep stroke: wide arc from bow to stern, turns the boat. Reverse stroke: exactly what it sounds like. That's it. You can kayak all day with just these three." },
-      { title: "Start on a small, calm lake", body: "Lake Accotink, Burke Lake, Lake Needwood, or Centennial Lake are perfect. No current, no boat traffic to speak of, easy parking, and short enough that you can always paddle back. Save rivers for after you're comfortable with steering and stopping." },
-      { title: "Check the weather, not just the rain", body: "Wind is the real enemy on flat water. A 15 mph headwind on a lake can make paddling back exhausting or dangerous. Check the hourly forecast, not just 'partly cloudy.' Lightning is an immediate get-off-the-water situation — there's no shelter in a kayak." },
-      { title: "Pack smart", body: "Dry bag with: phone (in waterproof case), car key, water bottle, sunscreen, snack. Leave wallet in car. Wear quick-dry clothing — cotton gets heavy and cold. Hat with a chin strap. Polarized sunglasses let you see into the water." },
-      { title: "Graduate to gentle rivers", body: "Once lakes feel easy, try the C&O Canal (zero current), then Occoquan Reservoir (minimal current), then the Shenandoah or Rappahannock with an outfitter. Rivers add reading water, avoiding obstacles, and planning put-in/take-out logistics. An outfitter handles all of that for your first few trips." },
-    ]
-  }
-};
 
 // ── UTILITIES ──
 
@@ -414,19 +247,12 @@ export default function App() {
     const tw = weights.dist + weights.access + weights.temp + weights.calm + weights.species + weights.clarity + weights.difficulty;
     if (tw === 0) return [];
     return spots.map(s => {
-      const miles = haversine(origin.lat, origin.lng, s.lat, s.lng);
-      const hours = milesToDriveHours(miles);
+      const hours = milesToDriveHours(haversine(origin.lat, origin.lng, s.lat, s.lng));
       const dScore = distToScore(hours);
-      const raw = (dScore*weights.dist + s.access*weights.access + s.temp*weights.temp + s.calm*weights.calm + s.species*weights.species + s.clarity*weights.clarity + s.difficulty*weights.difficulty) / tw;
-      return { ...s, _miles: miles, _hours: hours, _distScore: dScore, _driveLabel: hours < 1 ? `${Math.round(hours*60)} min` : `${hours}h` };
+      const score = (dScore*weights.dist + s.access*weights.access + s.temp*weights.temp + s.calm*weights.calm + s.species*weights.species + s.clarity*weights.clarity + s.difficulty*weights.difficulty) / tw;
+      return { ...s, _hours: hours, _distScore: dScore, _driveLabel: hours < 1 ? `${Math.round(hours*60)} min` : `${hours}h`, _score: score };
     })
-    .filter(s => s._hours <= maxHours)
-    .map(s => {
-      const tw2 = weights.dist + weights.access + weights.temp + weights.calm + weights.species + weights.clarity + weights.difficulty;
-      const sc = (s._distScore*weights.dist + s.access*weights.access + s.temp*weights.temp + s.calm*weights.calm + s.species*weights.species + s.clarity*weights.clarity + s.difficulty*weights.difficulty) / tw2;
-      return { ...s, _score: sc };
-    })
-    .filter(s => s._score >= 5.0)
+    .filter(s => s._hours <= maxHours && s._score >= 5.0)
     .sort((a,b) => b._score - a._score);
   }, [tab, weights, origin, maxHours]);
 
