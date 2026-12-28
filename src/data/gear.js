@@ -13,10 +13,10 @@ export const GEAR = {
     { name: "Anti-Fog Spray", price: "$8–12", note: "Baby shampoo works too, but this is more reliable.", affiliate: "https://www.amazon.com/s?k=snorkel+mask+anti+fog+spray", cat: "Accessory" },
   ],
   kayak: [
-    { name: "Intex Explorer K2 Inflatable Kayak", price: "$90–130", note: "Best budget entry. Fits in a backpack. Good for calm lakes.", affiliate: "https://www.amazon.com/s?k=Intex+Explorer+K2+kayak", cat: "Boat" },
+    { name: "Intex Explorer K2 Inflatable Kayak", price: "$90–130", note: "Best budget entry. Weighs about 30 lb. Good for calm lakes.", affiliate: "https://www.amazon.com/s?k=Intex+Explorer+K2+kayak", cat: "Boat" },
     { name: "Lifetime Tamarack Angler 100", price: "$250–350", note: "Hard-shell sit-on-top. Stable, fishing-ready. Needs roof rack.", affiliate: "https://www.amazon.com/s?k=Lifetime+Tamarack+Angler+100+kayak", cat: "Boat" },
     { name: "Onyx MoveVent PFD", price: "$35–50", note: "Coast Guard approved. Mesh back stays cool. Non-negotiable safety gear.", affiliate: "https://www.amazon.com/s?k=Onyx+MoveVent+life+jacket+PFD", cat: "Essential" },
-    { name: "Bending Branches Whisper Paddle", price: "$45–65", note: "Lightweight fiberglass. Big upgrade from rental paddles.", affiliate: "https://www.amazon.com/s?k=Bending+Branches+Whisper+paddle", cat: "Essential" },
+    { name: "Bending Branches Whisper Paddle", price: "$45–65", note: "Aluminum shaft, plastic blades, 37 oz. A good first paddle.", affiliate: "https://www.amazon.com/s?k=Bending+Branches+Whisper+paddle", cat: "Essential" },
     { name: "NRS Hydroskin 0.5 Shorts", price: "$40–55", note: "Neoprene shorts. Prevents chafing, adds warmth.", affiliate: "https://www.amazon.com/s?k=NRS+Hydroskin+shorts", cat: "Accessory" },
     { name: "Sea to Summit Dry Bag (20L)", price: "$20–30", note: "Keeps phone, keys, snacks dry. Get bright color for visibility.", affiliate: "https://www.amazon.com/s?k=Sea+to+Summit+dry+bag+20L", cat: "Essential" },
     { name: "Yakima JayLow Roof Rack", price: "$160–200", note: "J-cradle carrier. Fits most cars. Frees up roof space.", affiliate: "https://www.amazon.com/s?k=Yakima+JayLow+kayak+rack", cat: "Nice-to-have" },

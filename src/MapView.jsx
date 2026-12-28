@@ -40,7 +40,7 @@ export default function MapView({ spots, origin, fitKey }) {
         radius: 7, color: "#17191c", weight: 1.5, fillColor: rampColor(s._score), fillOpacity: 0.95,
       }).bindPopup(
         `<strong>${s.name}</strong><br>${s.region}<br>` +
-        `<span class="num">${s._score.toFixed(1)}</span> · ${s._driveLabel} drive · 📅 ${s.open}`
+        `<span class="num">${s._score.toFixed(1)}</span> · ${s._driveLabel} drive · 📅 ${s.open}${s.note ? `<br>⚠️ ${s.note}` : ""}`
       ).addTo(layer);
     }
 
