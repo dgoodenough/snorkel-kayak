@@ -85,7 +85,7 @@ toggle sits above the results. Bounds refit on activity/location change only.
 the dc-bikeshare approach.
 
 ### 8. Analytics
-- [ ] Add Plausible (privacy-friendly, $9/mo) or Google Analytics (free)
+- [x] Pageviews: GoatCounter (free, no cookies), in `index.html`
 - [ ] Track: which spots get clicked, gear link clicks, location inputs
 - [ ] Use data to prioritize which spots to flesh out with more content
 - [ ] Effort: **1–2 hours**
@@ -129,8 +129,8 @@ the dc-bikeshare approach.
 | Hosting (GitHub Pages) | $0 |
 | Geocoding (static ZIP files) | $0 |
 | Map tiles (CARTO) | $0 |
-| Analytics (Plausible) | $9/mo (optional) |
-| **Total** | **$12–120/year** |
+| Analytics (GoatCounter) | $0 |
+| **Total** | **$12/year** |
 
 ## Revenue potential (honest estimate)
 

@@ -12,7 +12,7 @@ import { GUIDES } from "./data/guides.js";
 
   All data is client-side: hand-researched spots, gear and guides live in
   src/data/, and ZIP lookup uses static GeoNames shards in public/zips/.
-  There is no backend, account system or analytics.
+  There is no backend or account system. index.html counts pageviews with GoatCounter.
 
   Gear links open Amazon search results and carry no affiliate tags.
   Park links are mostly empty; a card shows one only when spot.link is set.
