@@ -10,7 +10,7 @@ import { GUIDES } from "./data/guides.js";
 /*
   Where to Snorkel & Kayak
 
-  All data is client-side: hand-researched spots, gear and guides live in
+  All data is client-side: the spots, gear and guides live in
   src/data/, and ZIP lookup uses static GeoNames shards in public/zips/.
   There is no backend or account system. index.html counts pageviews with GoatCounter.
 
@@ -30,8 +30,10 @@ function haversine(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
+// Estimate from straight-line miles. Fitted to road-router times from Reston to 91 of the
+// spots: about 26 minutes of slow local roads, reached over the first miles, then 41 mph.
 function milesToDriveHours(miles) {
-  return Math.round(miles / 45 * 10) / 10;
+  return Math.round((miles / 41 + 0.43 * (1 - Math.exp(-miles / 8))) * 10) / 10;
 }
 
 function distToScore(hours) {
@@ -112,6 +114,7 @@ function SpotCard({ spot, rank, score }) {
             <span style={{ fontSize: 11, fontWeight: 700, color: sem.ink, background: sem.fill, padding: "1px 7px", borderRadius: "var(--radius)", fontVariantNumeric: "tabular-nums" }}>{score.toFixed(1)} · {tier}</span>
           </div>
           <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 1 }}>{spot.region} · <span style={{ fontVariantNumeric: "tabular-nums" }}>{spot._driveLabel}</span></div>
+          {spot.note && <div style={{ fontSize: 12, color: "var(--ink-2)", marginTop: 3, lineHeight: 1.45 }}>⚠️ {spot.note}</div>}
         </div>
         <span style={{ color: "var(--ink-3)", fontSize: 10 }}>{open ? "▲" : "▼"}</span>
       </div>
@@ -246,7 +249,7 @@ export default function App() {
     const spots = tab === "kayak" ? KAYAK_SPOTS : SNORKEL_SPOTS;
     const tw = weights.dist + weights.access + weights.temp + weights.calm + weights.species + weights.clarity + weights.difficulty;
     if (tw === 0) return [];
-    return spots.map(s => {
+    return spots.filter(s => !s.skip).map(s => {
       const hours = milesToDriveHours(haversine(origin.lat, origin.lng, s.lat, s.lng));
       const dScore = distToScore(hours);
       const score = (dScore*weights.dist + s.access*weights.access + s.temp*weights.temp + s.calm*weights.calm + s.species*weights.species + s.clarity*weights.clarity + s.difficulty*weights.difficulty) / tw;
@@ -255,6 +258,9 @@ export default function App() {
     .filter(s => s._hours <= maxHours && s._score >= 5.0)
     .sort((a,b) => b._score - a._score);
   }, [tab, weights, origin, maxHours]);
+
+  const allSpots = tab === "kayak" ? KAYAK_SPOTS : SNORKEL_SPOTS;
+  const leftOut = allSpots.filter(s => s.skip);
 
   const navItems = [
     ["spots", "📍 Spots"],
@@ -271,7 +277,7 @@ export default function App() {
           Where to Snorkel &amp; Kayak
         </h1>
         <p className="dim" style={{ margin: "3px 0 0", fontSize: 12 }}>
-          Scored &amp; ranked from your location · <span style={{ fontVariantNumeric: "tabular-nums" }}>{(tab === "kayak" ? KAYAK_SPOTS : SNORKEL_SPOTS).length}</span> spots
+          Scored &amp; ranked from your location · <span style={{ fontVariantNumeric: "tabular-nums" }}>{allSpots.length - leftOut.length}</span> spots
         </p>
       </div>
 
@@ -364,6 +370,15 @@ export default function App() {
             {scored.length === 0 && <div style={{ textAlign: "center", padding: 30, color: "var(--ink-3)", fontSize: 13 }}>No spots match. Adjust weights or increase max drive time.</div>}
             {scored.map((s, i) => <SpotCard key={s.name} spot={s} rank={i+1} score={s._score} />)}
           </>)}
+          {leftOut.length > 0 && (
+            <div id="left-out" style={{ marginTop: 18, fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5 }}>
+              <h2 style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", margin: "0 0 6px" }}>Left out</h2>
+              {leftOut.map(s => <p key={s.name} style={{ margin: "0 0 6px" }}><strong>{s.name}</strong>, {s.region}. {s.skip}</p>)}
+            </div>
+          )}
+          <p style={{ margin: "18px 0 0", fontSize: 12, color: "var(--ink-3)", lineHeight: 1.5 }}>
+            Scores are rough judgments, and rules, seasons and water conditions change. Check with the park before you go.
+          </p>
         </>)}
 
         {/* ═══ GEAR PAGE ═══ */}

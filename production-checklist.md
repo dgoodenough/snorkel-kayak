@@ -1,7 +1,7 @@
 # Where to Snorkel & Kayak — Production Checklist
 
 ## What the site already does (✅ working)
-- 72 kayak + 34 snorkel hand-researched locations with 7 scoring variables each
+- 69 kayak + 28 snorkel locations with 7 scoring variables each, plus 9 listed as left out
 - Weighted scoring algorithm with adjustable sliders
 - Geolocation input with haversine distance calculation (recalculates all distances live)
 - Browser geolocation ("use my location" button) — works in production as-is
