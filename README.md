@@ -25,7 +25,7 @@ The locations, scores, seasons, guides, gear picks, and geocoding are real. The 
 
 ## Data
 
-The spot arrays in `src/App.jsx` are hand-researched and curated. They are the point of the project. Corrections welcome; regeneration is not.
+The spot arrays in `src/data/spots.js` are hand-researched and curated. They are the point of the project. Corrections welcome; regeneration is not.
 
 ## Running it
 
