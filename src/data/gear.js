@@ -1,5 +1,5 @@
 // Real products at approximate prices, hand-picked.
-// 🔶 Links are placeholder Amazon search URLs — no affiliate tags yet.
+// Links are Amazon search URLs with no affiliate tags.
 
 export const GEAR = {
   snorkel: [

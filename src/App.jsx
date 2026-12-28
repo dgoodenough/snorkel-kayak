@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, lazy, Suspense } from "react";
+import { useState, useMemo, lazy, Suspense } from "react";
 import { lookupZip } from "./geocode.js";
 
 // Leaflet only loads when the map view is opened
@@ -8,28 +8,16 @@ import { GEAR } from "./data/gear.js";
 import { GUIDES } from "./data/guides.js";
 
 /*
-╔══════════════════════════════════════════════════════════════════╗
-║  WHERE TO SNORKEL & KAYAK — Deployable Mockup                  ║
-║                                                                  ║
-║  WHAT IS REAL:                                                   ║
-║  ✅ All 72 kayak + 34 snorkel locations (hand-researched)       ║
-║  ✅ Scoring algorithm with weighted sliders                     ║
-║  ✅ Opening day / season info                                   ║
-║  ✅ Starter guide content (written from experience/research)    ║
-║  ✅ Geolocation input UI (calculates real haversine distances)  ║
-║  ✅ ZIP geocoding — static GeoNames lookup, all US zips         ║
-║  ✅ Full UI/UX layout and interactions                          ║
-║                                                                  ║
-║  WHAT IS MOCKED / PLACEHOLDER:                                  ║
-║  🔶 Affiliate links → go to Amazon search / REI search          ║
-║     (need real affiliate program enrollment to monetize)         ║
-║  🔶 "Book Now" / park links → placeholder hrefs                 ║
-║  🔶 Gear recommendations → real products, placeholder links     ║
-║  🔶 No backend / database — all data is client-side JS          ║
-║  🔶 No user accounts, saved preferences, or analytics           ║
-║                                                                  ║
-║  SEE CHECKLIST (markdown file) FOR FULL PRODUCTION PLAN         ║
-╚══════════════════════════════════════════════════════════════════╝
+  Where to Snorkel & Kayak
+
+  All data is client-side: hand-researched spots, gear and guides live in
+  src/data/, and ZIP lookup uses static GeoNames shards in public/zips/.
+  There is no backend or account system. index.html counts pageviews with GoatCounter.
+
+  Gear links open Amazon search results and carry no affiliate tags.
+  Park links are mostly empty; a card shows one only when spot.link is set.
+
+  production-checklist.md has the plan for what's left.
 */
 
 // ── UTILITIES ──
@@ -142,7 +130,6 @@ function SpotCard({ spot, rank, score }) {
           <div style={{ marginTop: 10, padding: "6px 9px", borderRadius: "var(--radius)", background: "var(--paper-2)", border: "1px solid var(--grid)", fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5 }}>
             📅 {spot.open}
           </div>
-          {/* 🔶 MOCKED: Affiliate / park link placeholder */}
           {spot.link && (
             <a href={spot.link} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 12 }}>
               Visit park website →
@@ -171,10 +158,9 @@ function GearCard({ item }) {
           <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{item.price}</div>
         </div>
       </div>
-      {/* 🔶 MOCKED: Affiliate link → goes to Amazon search, not a real affiliate tag */}
       <a href={item.affiliate} target="_blank" rel="noopener noreferrer"
-        style={{ display: "inline-block", marginTop: 8, fontSize: 12, color: "var(--pend-fill-ink)", background: "var(--pend-fill)", border: "1px solid var(--grid-strong)", padding: "4px 12px", borderRadius: "var(--radius)", textDecoration: "none", fontWeight: 600 }}>
-        🔶 View on Amazon (placeholder link)
+        style={{ display: "inline-block", marginTop: 8, fontSize: 12, color: "var(--ink)", background: "var(--paper-2)", border: "1px solid var(--grid-strong)", padding: "4px 12px", borderRadius: "var(--radius)", textDecoration: "none", fontWeight: 600 }}>
+        Search on Amazon →
       </a>
     </div>
   );
@@ -220,14 +206,24 @@ export default function App() {
   const setW = k => v => setWeights(p => ({ ...p, [k]: v }));
 
   function useMyLocation() {
-    if (!navigator.geolocation) return;
+    setLocError("");
+    if (!navigator.geolocation) {
+      setLocError("Your browser can't share its location. Enter a ZIP code instead.");
+      return;
+    }
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       pos => {
         setOrigin({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: `${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}` });
         setLocLoading(false);
       },
-      () => setLocLoading(false)
+      err => {
+        setLocError(err.code === err.PERMISSION_DENIED
+          ? "Location access is blocked. Allow it in your browser settings, or enter a ZIP code instead."
+          : "Couldn't get your location. Try again, or enter a ZIP code instead.");
+        setLocLoading(false);
+      },
+      { timeout: 15000 }
     );
   }
 
@@ -372,8 +368,8 @@ export default function App() {
 
         {/* ═══ GEAR PAGE ═══ */}
         {page === "gear" && (<>
-          <div style={{ background: "var(--pend-fill)", border: "1px solid var(--grid-strong)", borderRadius: "var(--radius)", padding: 11, marginBottom: 14, fontSize: 12, color: "var(--pend-fill-ink)", lineHeight: 1.5 }}>
-            🔶 <strong>MOCKUP NOTE:</strong> All gear recommendations are real products at approximate prices. Links currently go to Amazon search results. In production, these would use Amazon Associates, REI Affiliate, or Avantlink affiliate tags to generate revenue.
+          <div style={{ background: "var(--paper-2)", border: "1px solid var(--grid)", borderRadius: "var(--radius)", padding: 11, marginBottom: 14, fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5 }}>
+            Prices are approximate. Each link opens an Amazon search for that item, not a specific listing. These are not affiliate links.
           </div>
 
           <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
