@@ -1,17 +1,17 @@
 # Where to Snorkel & Kayak — Production Checklist
 
-## What the mockup already does (✅ real, working)
+## What the site already does (✅ working)
 - 72 kayak + 34 snorkel hand-researched locations with 7 scoring variables each
 - Weighted scoring algorithm with adjustable sliders
 - Geolocation input with haversine distance calculation (recalculates all distances live)
 - Browser geolocation ("use my location" button) — works in production as-is
 - Max drive time filter
 - Opening day / season info for every location
-- Gear recommendations page with real products and prices
+- Gear recommendations page with real products and approximate prices
 - Step-by-step starter guides for both activities
 - Full responsive UI
 
-## What's mocked and what it takes to make it real
+## What's done, and what's left
 
 ### 1. Geocoding (zip code → lat/lng) — ✅ DONE 2026-07-19
 **Shipped:** static GeoNames US postal dataset (CC BY 4.0), ~41k zips sharded into
@@ -25,7 +25,7 @@ ten JSON files in `public/zips/`, fetched on demand and cached. Regenerate with
 - Alternative: Use a static zip code database (free, ~40MB JSON file from Census/USPS). No API needed, works offline
 
 ### 2. Affiliate Links — Park/Booking
-**Current state:** Empty `link` fields on most spots. A few have real park URLs.
+**Current state:** Empty `link` fields on all but one spot (Pohick Bay).
 **To productionize:**
 - Research each location for: official park website, reservation system (Reserve America, recreation.gov, state park booking), outfitter/rental booking links
 - For state parks with rentals: link to their reservation page
@@ -39,22 +39,16 @@ ten JSON files in `public/zips/`, fetched on demand and cached. Regenerate with
 - **Amazon Associates:** Sign up at affiliate-program.amazon.com. Get your tag (e.g., `?tag=yoursite-20`). Append to all Amazon URLs. Commission: 1–4% depending on category. Approval requires an existing site with content.
 - **REI Affiliate (via Avantlink):** Better commissions (5%) on outdoor gear. Apply at avantlink.com. REI is selective — having a live site with content helps.
 - **Other programs:** Backcountry.com (Avantlink), Patagonia, NRS (kayak-specific)
-- Swap placeholder URLs for real product links with your affiliate tag
+- Swap the search URLs for real product links with your affiliate tag
 - Effort: **4–8 hours** (signup + link replacement)
 - Revenue estimate: Very roughly $0.50–2.00 per gear click-through that converts. Need significant traffic to matter.
 
-### 4. Hosting & Deployment
-**Current state:** Single React component (JSX artifact). No build system.
-**To deploy as a real website:**
-
-Option A — Simplest (static site):
-- [ ] Install Node.js and create a Vite + React project: `npm create vite@latest snorkel-kayak -- --template react`
-- [ ] Copy the component into `src/App.jsx`
-- [ ] `npm run build` → generates static files in `dist/`
-- [ ] Deploy to Vercel, Netlify, or Cloudflare Pages (all free tier)
+### 4. Hosting & Deployment — ✅ DONE
+**Shipped:** a Vite + React app on GitHub Pages. `npm run build` writes to `docs/`, and
+`.github/workflows/pages.yml` deploys it on every push to main.
+Still open:
 - [ ] Point a custom domain (e.g., wheretopaddleandsnorkel.com)
 - [ ] Domain cost: ~$12/year
-- [ ] Effort: **2–4 hours**
 
 Option B — With a backend (for geocoding, user accounts, analytics):
 - [ ] Next.js or Remix framework
@@ -101,9 +95,10 @@ the dc-bikeshare approach.
 ## Recommended launch sequence
 
 ### Phase 1 — MVP Launch (1–2 weekends, ~15 hours)
-- [ ] Vite + React project setup
-- [ ] Deploy to Vercel with custom domain
-- [ ] Add static zip code database (no API needed)
+- [x] Vite + React project setup
+- [x] Deploy (GitHub Pages)
+- [ ] Custom domain
+- [x] Add static zip code database (no API needed)
 - [ ] Sign up for Amazon Associates
 - [ ] Replace gear links with affiliate-tagged URLs
 - [ ] Basic SEO: title tags, meta descriptions, Open Graph
@@ -112,7 +107,7 @@ the dc-bikeshare approach.
 ### Phase 2 — Content & Discovery (ongoing, ~30 hours)
 - [ ] Individual location pages with descriptions
 - [ ] Blog posts targeting long-tail search terms
-- [ ] Add Mapbox map view
+- [x] Add map view (Leaflet + CARTO)
 - [ ] Add REI affiliate links alongside Amazon
 - [ ] Research and add park/outfitter booking links
 - [ ] Google Search Console setup
@@ -131,9 +126,9 @@ the dc-bikeshare approach.
 | Item | Cost |
 |------|------|
 | Domain name | $12 |
-| Hosting (Vercel free tier) | $0 |
-| Geocoding API (if needed) | $0–5/mo |
-| Map tiles (Mapbox free tier) | $0 |
+| Hosting (GitHub Pages) | $0 |
+| Geocoding (static ZIP files) | $0 |
+| Map tiles (CARTO) | $0 |
 | Analytics (Plausible) | $9/mo (optional) |
 | **Total** | **$12–120/year** |
 
